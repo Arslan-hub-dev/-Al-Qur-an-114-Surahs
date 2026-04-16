@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al-Qur'an — The Holy Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./home.css">
+</head>
+<body class="home-body">
+
+  <!-- Floating particles background -->
+  <div class="particles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar home-topbar">
+    <div class="brand">
+      <div class="brand-icon">☪</div>
+      <div>
+        <h1>Al-Qur'an</h1>
+        <p>The Holy Book</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-main">
+
+    <!-- Bismillah Banner -->
+    <div class="bismillah-banner" id="bismillahBanner">
+      <div class="bismillah-glow" aria-hidden="true"></div>
+      <div class="bismillah-text">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+      <div class="bismillah-latin">Bismillāhir-Rahmānir-Rahīm</div>
+      <div class="bismillah-urdu">شروع کرتا ہوں اللہ تعالیٰ کے نام سے جو بڑا مہربان نہایت رحم والا ہے</div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section hero-section--single">
+
+      <div class="hero-content">
+        <div class="eyebrow-badge">
+          <span class="badge-dot"></span>
+          114 Surahs • 6,236 Ayahs • Arabic • Urdu • Audio
+        </div>
+        <h2 class="hero-title">
+          <span class="gradient-text">Quran's 114 Surah</span>
+        </h2>
+
+        <div class="cta-row">
+          <a href="./surahs.html" class="cta-btn cta-home">
+            Start Reading
+          </a>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <script>
+    document.body.classList.add("dark");
+    localStorage.setItem("quran_theme", "dark");
+  </script>
+</body>
+</html>
