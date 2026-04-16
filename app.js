@@ -65,6 +65,36 @@ let surahResumeState = null;
 let ayahResumeState = null;
 let activeAudioStopper = null;
 
+/* ── Mobile audio unlock ──────────────────────────────────────────────
+   iOS and Android block audio that isn't inside a direct user-gesture
+   call stack. We pre-create & immediately pause a silent audio on the
+   first tap so every subsequent .play() works — even chained ones.
+─────────────────────────────────────────────────────────────────────── */
+let _audioUnlocked = false;
+
+function _unlockAudioOnce() {
+  if (_audioUnlocked) return;
+  _audioUnlocked = true;
+
+  const silent = new Audio();
+  // 1-sample silent WAV in base64
+  silent.src =
+    "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  silent.volume = 0;
+
+  // Also resume a shared AudioContext if the browser needs it
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+  } catch (_) {}
+
+  silent.play().catch(() => {});
+}
+
+["touchstart", "touchend", "mousedown", "keydown"].forEach((evt) =>
+  document.addEventListener(evt, _unlockAudioOnce, { once: true, passive: true })
+);
+
 init();
 
 async function init() {
@@ -873,10 +903,12 @@ function playSingleAudio(url, token, startAtSeconds = 0, syncContext = null) {
     activeAudio.addEventListener("timeupdate", onTimeUpdate);
     activeAudioStopper = stopPlayback;
 
+    /* Longer timeout on mobile networks */
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     loadTimeout = setTimeout(() => {
-      console.warn("⏱️ Audio loading timeout (15s) for:", url);
+      console.warn("⏱️ Audio loading timeout for:", url);
       finish(false);
-    }, 15000);
+    }, isMobile ? 30000 : 15000);
 
     activeAudio.src = url;
     activeAudio.load();
@@ -899,10 +931,31 @@ function playSingleAudio(url, token, startAtSeconds = 0, syncContext = null) {
       clearWordHighlight(syncContext.ayahIndex);
     }
 
-    activeAudio.play().catch((err) => {
-      console.error("❌ Play failed:", err);
-      finish(false);
-    });
+    /* Play with retry — mobile browsers sometimes need a second attempt
+       after the audio has loaded enough data (canplay event) */
+    const tryPlay = () =>
+      activeAudio.play().catch((err) => {
+        if (err.name === "NotAllowedError") {
+          /* Audio still blocked — wait for next user gesture via unlock */
+          console.warn("🔇 Audio blocked by browser policy, waiting for unlock...");
+          const retryOnUnlock = () => {
+            activeAudio.play().catch(() => finish(false));
+          };
+          document.addEventListener("touchstart", retryOnUnlock, { once: true });
+          document.addEventListener("mousedown", retryOnUnlock, { once: true });
+        } else if (err.name === "NotSupportedError" || err.name === "AbortError") {
+          finish(false);
+        } else {
+          console.error("❌ Play failed:", err);
+          finish(false);
+        }
+      });
+
+    if (activeAudio.readyState >= 3) {
+      tryPlay();
+    } else {
+      activeAudio.addEventListener("canplay", tryPlay, { once: true });
+    }
   });
 }
 
